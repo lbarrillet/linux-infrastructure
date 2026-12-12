@@ -6,7 +6,7 @@
 
 ---
 
-## En bref, pour un recruteur
+## En bref
 
 Installer un serveur web à la main prend du temps, et deux serveurs installés « à la main » ne sont jamais tout à fait identiques. J'ai donc écrit un ensemble de **playbooks Ansible** qui livrent, en une commande, un serveur web complet, **sécurisé et reproductible** :
 
@@ -158,20 +158,3 @@ ansible-playbook -i inventory/hosts site.yml -e hosts=lamp-prod --ask-vault-pass
 > (`ansible-galaxy collection install community.mysql community.general`), un accès SSH avec droits `sudo` sur les serveurs, et un certificat TLS déjà présent pour chaque site.
 
 ---
-
-## Pistes d'amélioration
-
-- Automatiser l'obtention des certificats TLS (Let's Encrypt / ACME) au lieu de les déposer à la main.
-- Passer le pare-feu en politique « tout refuser sauf ce qui est autorisé ».
-- Ajouter des tests automatiques des rôles avec Molecule.
-- Remplacer `mod_php` par PHP-FPM, pour faire cohabiter plusieurs versions de PHP sur un même serveur.
-
----
-
-## Références
-
-- [Documentation officielle Ansible](https://docs.ansible.com/)
-- [Ansible Vault](https://docs.ansible.com/ansible/latest/vault_guide/index.html)
-- [Apache mpm-itk](http://mpm-itk.sesse.net/)
-- [Dépôt PHP de Sury pour Debian](https://packages.sury.org/php/README.txt)
-- [Recommandations de configuration d'un système GNU/Linux (ANSSI)](https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-un-systeme-gnulinux)
