@@ -1,0 +1,8 @@
+[webservers-static]
+hosts_dns ansible_host= site_hostname= firewall_template=
+
+[lamp-preprod]
+hosts_dns ansible_host= site_hostname= firewall_template= php=
+
+[lamp-prod]
+hosts_dns ansible_host= site_hostname= firewall_template= php=

@@ -1,0 +1,8 @@
+---
+- name: Déployer un serveur Apache pour site statique
+  hosts: "{{ hosts }}"
+  become: true
+  roles:
+    - apache_static
+    - php
+    - mysql

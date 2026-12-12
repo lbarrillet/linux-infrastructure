@@ -1,0 +1,48 @@
+# {{ ansible_managed }}
+<VirtualHost *:80>
+    ServerName {{ site_hostname }}
+    ServerAlias www.{{ site_hostname }}
+    ServerAlias {{ site_hostname }}
+    ServerAlias www.{{ site_hostname }}
+
+    ServerAdmin {{ site_admin }}
+
+    Redirect permanent / https://{{ site_hostname }}/
+
+    ErrorLog ${APACHE_LOG_DIR}/{{ site_hostname }}-error.log
+    CustomLog ${APACHE_LOG_DIR}/{{ site_hostname }}-access.log combined
+</VirtualHost>
+
+<IfModule mod_ssl.c>
+    <VirtualHost *:443>
+        ServerName {{ site_hostname }}
+        ServerAlias www.{{ site_hostname }}
+        ServerAlias {{ site_hostname }}
+        ServerAlias www.{{ site_hostname }}
+
+        ServerAdmin {{ site_admin }}
+
+        SSLEngine on
+        SSLCertificateFile /etc/ssl/certs/{{ site_hostname }}.pem
+        SSLCertificateKeyFile /etc/ssl/private/{{ site_hostname }}.key
+
+        ErrorLog ${APACHE_LOG_DIR}/{{ site_hostname }}-error-ssl.log
+        CustomLog ${APACHE_LOG_DIR}/{{ site_hostname }}-access-ssl.log combined
+
+        DocumentRoot /var/www/{{ site_hostname }}
+
+        # mpm-itk : le site tourne sous cet utilisateur
+        <IfModule mpm_itk_module>
+            AssignUserID {{ site_user }} {{ site_group }}
+        </IfModule>
+
+#        Header set Access-Control-Allow-Origin "*"
+
+        <Directory /var/www/{{ site_hostname }}/>
+            DirectoryIndex index.php index.html
+            Options -Indexes +FollowSymLinks +MultiViews
+            AllowOverride All
+            Require all granted
+        </Directory>
+    </VirtualHost>
+</IfModule>

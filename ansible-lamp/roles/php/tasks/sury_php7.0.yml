@@ -1,0 +1,27 @@
+---
+# PHP 7.0 — dépôt Sury (version en fin de vie)
+- name: Ajouter le dépôt Sury
+  ansible.builtin.include_tasks: sury.yml
+
+- name: Installer PHP 7.0 et ses extensions
+  ansible.builtin.apt:
+    name:
+      - php7.0
+      - libapache2-mod-php7.0
+      - php7.0-mysql
+      - php7.0-mbstring
+      - php7.0-xml
+      - php7.0-curl
+      - php7.0-gd
+      - php7.0-zip
+      - php7.0-intl
+      - php7.0-json       # json est un paquet séparé jusqu'à PHP 7.4
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+# La commande « php » du système pointe vers PHP 7.0 (mode manuel)
+- name: Faire pointer la commande php vers PHP 7.0
+  community.general.alternatives:
+    name: php
+    path: /usr/bin/php7.0

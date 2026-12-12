@@ -1,0 +1,26 @@
+---
+# PHP 8.1 — dépôt Sury (version en fin de vie)
+- name: Ajouter le dépôt Sury
+  ansible.builtin.include_tasks: sury.yml
+
+- name: Installer PHP 8.1 et ses extensions
+  ansible.builtin.apt:
+    name:
+      - php8.1
+      - libapache2-mod-php8.1
+      - php8.1-mysql
+      - php8.1-mbstring
+      - php8.1-xml
+      - php8.1-curl
+      - php8.1-gd
+      - php8.1-zip
+      - php8.1-intl
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+# La commande « php » du système pointe vers PHP 8.1 (mode manuel)
+- name: Faire pointer la commande php vers PHP 8.1
+  community.general.alternatives:
+    name: php
+    path: /usr/bin/php8.1

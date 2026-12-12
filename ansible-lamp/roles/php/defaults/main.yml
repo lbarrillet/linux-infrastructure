@@ -1,0 +1,11 @@
+---
+# Fichier de tâches à utiliser : à définir dans l'inventaire
+#   php=deb-12_php8.2.yml   ou   php=sury_php5.6.yml
+# php: deb-12_php8.2.yml
+
+# Paquets supplémentaires propres à un site (ex. ["php8.2-ldap"])
+php_extra_packages: []
+
+proxy_env:
+  http_proxy: 
+  https_proxy: 

@@ -1,0 +1,13 @@
+---
+# Hôtes toujours autorisés (passerelle du réseau 164, etc.)
+firewall_allowed_hosts_164:
+
+firewall_allowed_hosts_163:
+
+# Réseaux bloqués (en entrée et en sortie), sauf les hôtes ci-dessus
+firewall_blocked_networks_164:
+
+firewall_blocked_networks_163:
+
+# Template nftables utilisé (dans roles/firewall/templates/)
+#firewall_template: nftables_lab.conf.j2

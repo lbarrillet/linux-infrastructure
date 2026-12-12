@@ -1,0 +1,37 @@
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+table inet filter {
+
+    chain input {
+        type filter hook input priority filter;
+        policy accept;
+
+        # reseau 164 passerelle 
+        ip saddr <ip> accept
+        ip saddr <ip> accept
+        ip saddr <ip> accept
+
+        # Bloquer le reste
+        ip saddr <ip> drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter;
+        policy accept;
+    }
+
+    chain output {
+        type filter hook output priority filter;
+        policy accept;
+
+        # reseau 164 passerelle
+        ip daddr <ip> accept
+        ip daddr <ip> accept
+        ip daddr <ip> accept
+
+        # Bloquer le reste
+        ip daddr <ip> drop
+    }
+}

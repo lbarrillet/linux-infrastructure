@@ -1,0 +1,27 @@
+---
+# Dépôt Sury (packages.sury.org), procédure officielle de php.net
+- name: Installer la clé du dépôt Sury
+  ansible.builtin.apt:
+    deb: https://packages.sury.org/debsuryorg-archive-keyring.deb
+  environment: "{{ proxy_env | default({}) }}"
+
+- name: Déclarer le dépôt Sury
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/php.sources
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      Types: deb
+      URIs: https://packages.sury.org/php/
+      Suites: {{ ansible_distribution_release }}
+      Components: main
+      Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+  register: php_sury_repo
+
+# Immédiatement (pas via un handler) : PHP s'installe juste après
+- name: Mettre à jour la liste des paquets
+  ansible.builtin.apt:
+    update_cache: true
+  environment: "{{ proxy_env | default({}) }}"
+  when: php_sury_repo is changed  # noqa: no-handler

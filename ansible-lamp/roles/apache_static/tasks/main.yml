@@ -1,0 +1,15 @@
+---
+# ===========================================================================
+# Rôle : apache_static
+# Chaque étape est isolée dans son propre fichier de tasks et taguée pour permettre de rejouer uniquement une étape :
+#   ansible-playbook site.yml --tags apache
+#   ansible-playbook site.yml --tags firewall
+# ===========================================================================
+
+- name: "1. Installer Apache"
+  ansible.builtin.import_tasks: 01_apache.yml
+  tags: [apache]
+
+#- name: "2. Créer le user MySQL de backup"
+#  ansible.builtin.import_tasks: 02_firewall.yml
+#  tags: [firewall]

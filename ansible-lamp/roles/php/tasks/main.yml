@@ -1,0 +1,42 @@
+---
+# Le fichier de tâches est choisi dans l'inventaire :
+#   php=deb-12_php8.2.yml   ou   php=sury_php5.6.yml
+
+- name: Installer PHP ({{ php }})
+  ansible.builtin.include_tasks: "{{ php }}"
+
+- name: Installer les paquets supplémentaires du site
+  ansible.builtin.apt:
+    name: "{{ php_extra_packages }}"
+    state: present
+  when: php_extra_packages | length > 0
+
+# ------------------------------------------------------------------
+#  Module Apache : un seul mod_php actif, celui de la version choisie
+# ------------------------------------------------------------------
+# Version lue dans le nom du fichier : sury_php5.6.yml -> 5.6
+- name: Lire la version de PHP dans le nom du fichier
+  ansible.builtin.set_fact:
+    php_version: "{{ php | regex_search('php([0-9.]+)\\.yml$', '\\1') | first }}"
+
+- name: Lister les modules PHP activés dans Apache
+  ansible.builtin.find:
+    paths: /etc/apache2/mods-enabled
+    patterns: "php*.load"
+    file_type: any
+  register: php_enabled_modules
+
+- name: Désactiver les autres versions de mod_php
+  ansible.builtin.command: "a2dismod {{ item.path | basename | regex_replace('\\.load$', '') }}"
+  loop: "{{ php_enabled_modules.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  when: item.path | basename != 'php' ~ php_version ~ '.load'
+  changed_when: true
+  notify: Redémarrer apache pour PHP
+
+- name: Activer mod_php {{ php_version }}
+  ansible.builtin.command: "a2enmod php{{ php_version }}"
+  args:
+    creates: "/etc/apache2/mods-enabled/php{{ php_version }}.load"
+  notify: Redémarrer apache pour PHP

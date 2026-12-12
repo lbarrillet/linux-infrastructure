@@ -1,0 +1,27 @@
+---
+# PHP 5.6 — dépôt Sury (version en fin de vie)
+- name: Ajouter le dépôt Sury
+  ansible.builtin.include_tasks: sury.yml
+
+- name: Installer PHP 5.6 et ses extensions
+  ansible.builtin.apt:
+    name:
+      - php5.6
+      - libapache2-mod-php5.6
+      - php5.6-mysql
+      - php5.6-mbstring
+      - php5.6-xml
+      - php5.6-curl
+      - php5.6-gd
+      - php5.6-zip
+      - php5.6-intl
+      - php5.6-json       # json est un paquet séparé jusqu'à PHP 7.4
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+# La commande « php » du système pointe vers PHP 5.6 (mode manuel)
+- name: Faire pointer la commande php vers PHP 5.6
+  community.general.alternatives:
+    name: php
+    path: /usr/bin/php5.6

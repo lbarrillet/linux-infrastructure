@@ -1,0 +1,28 @@
+---
+# Par défaut, le nom de la machine dans l'inventaire.
+site_hostname: "{{ inventory_hostname_short }}"
+
+site_admin: 
+
+# Utilisateur et groupe sous lesquels tourne le site (mpm-itk)
+# et propriétaires de /var/www/<hostname>
+site_user: "{{ site_hostname }}"
+site_group: "{{ site_hostname }}"
+
+# Mot de passe du compte du site (connexion SFTP), lu dans le dictionnaire
+# site_passwords du vault : inventory/group_vars/all/vault.yml
+site_password: "{{ site_passwords[site_hostname] }}"
+
+# Réseaux autorisés à se connecter en SFTP avec le compte du site
+site_sftp_networks:
+
+# Modules Apache activés sur tous les serveurs
+apache_modules_default:
+  - mpm_prefork
+  - mpm_itk
+  - ssl
+  - headers
+
+# Modules en plus, propres à un serveur ou un groupe (défini dans l'inventaire)
+#   apache_modules_extra=rewrite,expires
+apache_modules_extra: []

@@ -1,0 +1,48 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+
+flush ruleset
+
+table inet filter {
+
+    chain input {
+        type filter hook input priority filter;
+        policy accept;
+
+        # Trafic local de la machine (interface lo)
+        iif "lo" accept
+
+        # Hôtes autorisés (réseau 163, passerelle...)
+{% for host in firewall_allowed_hosts_163 %}
+        ip saddr {{ host }} accept
+{% endfor %}
+
+        # Bloquer le reste
+{% for net in firewall_blocked_networks_163 %}
+        ip saddr {{ net }} drop
+{% endfor %}
+    }
+
+    chain forward {
+        type filter hook forward priority filter;
+        policy accept;
+    }
+
+    chain output {
+        type filter hook output priority filter;
+        policy accept;
+
+        # Trafic local de la machine (interface lo)
+        oif "lo" accept
+
+        # Hôtes autorisés (réseau 163, passerelle...)
+{% for host in firewall_allowed_hosts_163 %}
+        ip daddr {{ host }} accept
+{% endfor %}
+
+        # Bloquer le reste
+{% for net in firewall_blocked_networks_163 %}
+        ip daddr {{ net }} drop
+{% endfor %}
+    }
+}

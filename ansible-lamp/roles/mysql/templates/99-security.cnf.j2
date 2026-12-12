@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+# Chargé après 50-server.cnf : ces valeurs priment.
+[mariadbd]
+# N'écouter que sur la machine elle-même (pas d'accès réseau)
+bind-address = 127.0.0.1
+
+# Interdire LOAD DATA LOCAL INFILE (lecture de fichiers du client)
+local-infile = 0

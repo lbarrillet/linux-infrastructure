@@ -1,0 +1,5 @@
+---
+- name: Redémarrer apache pour PHP
+  ansible.builtin.service:
+    name: apache2
+    state: restarted

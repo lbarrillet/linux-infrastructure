@@ -1,0 +1,107 @@
+---
+# ==================================================================
+#  Utilisateur et dossier du site (mpm-itk)
+# ==================================================================
+
+# Avec mpm-itk, le site tourne sous son propre utilisateur
+# (AssignUserID dans le vhost) au lieu de www-data.
+
+- name: Créer le groupe du site
+  ansible.builtin.group:
+    name: "{{ site_group }}"
+    system: true
+
+- name: Créer l'utilisateur du site
+  ansible.builtin.user:
+    name: "{{ site_user }}"
+    group: "{{ site_group }}"
+    system: true
+    home: "/var/www/{{ site_hostname }}"
+    create_home: false
+    shell: /usr/sbin/nologin
+    password: "{{ site_password | password_hash('sha512') if site_password is defined else omit }}"
+    #update_password: on_create
+  no_log: true
+  notify: Recharger ssh
+
+- name: Créer le dossier du site avec le bon propriétaire
+  ansible.builtin.file:
+    path: "/var/www/{{ site_hostname }}"
+    state: directory
+    owner: "{{ site_user }}"
+    group: "{{ site_group }}"
+    mode: "0750"
+
+# ==================================================================
+#  Accès SFTP du compte du site
+# ==================================================================
+
+# SFTP uniquement (pas de shell), avec mot de passe, et seulement
+# depuis les réseaux de site_sftp_networks. sshd -t vérifie le fichier
+# avant de le mettre en place.
+- name: Déployer la configuration SFTP dans sshd_config.d
+  ansible.builtin.template:
+    src: sftp.conf.j2
+    dest: "/etc/ssh/sshd_config.d/sftp-{{ site_user }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Recharger ssh
+
+# ==================================================================
+#  Installation et configuration apache
+# ==================================================================
+
+- name: Installer Apache
+  ansible.builtin.apt:
+    name:
+      - apache2
+      - libapache2-mpm-itk
+    state: present
+    update_cache: true
+
+# mpm-itk ne fonctionne qu'avec le MPM prefork : on désactive event
+- name: Désactiver le MPM event
+  ansible.builtin.command: a2dismod mpm_event
+  args:
+    removes: /etc/apache2/mods-enabled/mpm_event.load
+  notify: Redémarrer apache
+
+- name: Activer les modules prefork, itk, ssl et headers
+  ansible.builtin.command: "a2enmod {{ item }}"
+  args:
+    creates: "/etc/apache2/mods-enabled/{{ item }}.load"
+  loop: [mpm_prefork, mpm_itk, ssl, headers]
+  notify: Redémarrer apache
+
+- name: Déployer apache2.conf durci
+  ansible.builtin.template:
+    src: apache2.conf.j2
+    dest: /etc/apache2/apache2.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  notify: Redémarrer apache
+
+- name: Déployer le vhost du site
+  ansible.builtin.template:
+    src: vhost.conf.j2
+    dest: "/etc/apache2/sites-available/{{ site_hostname }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redémarrer apache
+
+- name: Activer le site
+  ansible.builtin.command: "a2ensite {{ site_hostname }}"
+  args:
+    creates: "/etc/apache2/sites-enabled/{{ site_hostname }}.conf"
+  notify: Redémarrer apache
+
+- name: Désactiver le site par défaut
+  ansible.builtin.command: a2dissite 000-default
+  args:
+    removes: /etc/apache2/sites-enabled/000-default.conf
+  notify: Redémarrer apache

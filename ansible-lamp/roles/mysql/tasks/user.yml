@@ -1,0 +1,18 @@
+---
+- name: Vérifier que le mot de passe du compte admin est défini
+  ansible.builtin.assert:
+    that: mariadb_admin_password | length > 0
+    fail_msg: >-
+      Aucun mot de passe pour {{ mariadb_admin_user }} : ajouter
+      {{ site_hostname | default(inventory_hostname_short) }} dans
+      mariadb_admin_passwords (inventory/group_vars/all/vault.yml).
+
+- name: Créer le compte d'administration et ses droits ({{ mariadb_admin_user }})
+  community.mysql.mysql_user:
+    name: "{{ mariadb_admin_user }}"
+    host: "{{ mariadb_admin_host }}"
+    password: "{{ mariadb_admin_password }}"
+    priv: "{{ mariadb_admin_privileges }}"
+    state: present
+    login_unix_socket: "{{ mariadb_socket }}"
+  no_log: true

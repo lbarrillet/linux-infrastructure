@@ -1,0 +1,14 @@
+---
+# Compte d'administration de MariaDB
+mariadb_admin_user: 
+mariadb_admin_host: localhost
+
+# Mot de passe lu dans le vault (inventory/group_vars/all/vault.yml) :
+mariadb_admin_password: "{{ (mariadb_admin_passwords | default({}))[site_hostname | default(inventory_hostname_short)] | default('') }}"
+
+# Droits du compte (GRANT = GRANT OPTION)
+mariadb_admin_privileges: >-
+  *.*:CREATE,ALTER,DROP,INDEX,INSERT,UPDATE,DELETE,SELECT,REFERENCES,LOCK TABLES,SHOW VIEW,TRIGGER,EVENT,PROCESS,RELOAD,GRANT
+
+# Socket utilisé par Ansible pour se connecter en root (sans mot de passe)
+mariadb_socket: /run/mysqld/mysqld.sock

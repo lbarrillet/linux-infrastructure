@@ -1,0 +1,27 @@
+---
+# Équivalent de mysql_secure_installation
+- name: Déployer la configuration de sécurité
+  ansible.builtin.template:
+    src: 99-security.cnf.j2
+    dest: /etc/mysql/mariadb.conf.d/99-security.cnf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Redémarrer mariadb
+
+- name: Supprimer les comptes anonymes
+  community.mysql.mysql_user:
+    name: ""
+    host_all: true
+    state: absent
+    login_unix_socket: "{{ mariadb_socket }}"
+
+- name: Supprimer la base de test
+  community.mysql.mysql_db:
+    name: test
+    state: absent
+    login_unix_socket: "{{ mariadb_socket }}"
+
+# Redémarre MariaDB tout de suite si la configuration a changé,
+- name: Appliquer la configuration de sécurité maintenant
+  ansible.builtin.meta: flush_handlers

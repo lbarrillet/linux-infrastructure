@@ -1,0 +1,19 @@
+---
+# mpm-itk ne fonctionne qu'avec le MPM prefork : on désactive event
+- name: Désactiver le MPM event
+  ansible.builtin.command: a2dismod mpm_event
+  args:
+    removes: /etc/apache2/mods-enabled/mpm_event.load
+  notify: Redémarrer apache
+
+# Modules par défaut + modules en plus de l'inventaire.
+# apache_modules_extra accepte une liste ou une chaîne "rewrite,expires".
+- name: Activer les modules Apache
+  ansible.builtin.command: "a2enmod {{ item }}"
+  args:
+    creates: "/etc/apache2/mods-enabled/{{ item }}.load"
+  loop: >-
+    {{ (apache_modules_default
+        + (apache_modules_extra.split(',') if apache_modules_extra is string else apache_modules_extra))
+       | map('trim') | reject('equalto', '') | unique | list }}
+  notify: Redémarrer apache

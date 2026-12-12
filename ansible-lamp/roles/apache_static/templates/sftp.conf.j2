@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+# Accès SFTP du compte {{ site_user }} (site {{ site_hostname }})
+
+# Depuis les réseaux autorisés : SFTP uniquement, avec mot de passe
+Match User {{ site_user }} Address {{ site_sftp_networks | join(',') }}
+    ForceCommand internal-sftp
+    PasswordAuthentication yes
+    AllowTcpForwarding no
+    X11Forwarding no
+
+# Depuis partout ailleurs : connexion refusée
+Match User {{ site_user }} Address *,!{{ site_sftp_networks | join(',!') }}
+    DenyUsers {{ site_user }}

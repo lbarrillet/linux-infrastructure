@@ -1,0 +1,5 @@
+---
+dependencies:
+  - role: firewall
+  - role: apache_static
+  - role: php

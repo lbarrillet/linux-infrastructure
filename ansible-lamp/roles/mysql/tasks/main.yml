@@ -1,0 +1,9 @@
+---
+- name: Installation de MariaDB
+  ansible.builtin.import_tasks: install.yml
+
+- name: Sécurisation de MariaDB
+  ansible.builtin.import_tasks: security.yml
+
+- name: Compte d'administration
+  ansible.builtin.import_tasks: user.yml

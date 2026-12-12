@@ -1,0 +1,23 @@
+---
+# MariaDB 11.8 — dépôt officiel Debian 13 (trixie)
+- name: Installer MariaDB 11.8
+  ansible.builtin.apt:
+    name:
+      - mariadb-server
+      - mariadb-client
+      - python3-pymysql   # permet à Ansible de piloter MariaDB
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Activer et démarrer MariaDB
+  ansible.builtin.service:
+    name: mariadb
+    state: started
+    enabled: true
+
+- name: Activer et démarrer MariaDB
+  ansible.builtin.service:
+    name: mariadb
+    state: started
+    enabled: true

@@ -1,0 +1,10 @@
+---
+- name: Redémarrer apache
+  ansible.builtin.service:
+    name: apache2
+    state: restarted
+
+- name: Recharger ssh
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded
