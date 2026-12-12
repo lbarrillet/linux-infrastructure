@@ -1,0 +1,91 @@
+---
+- name: Synchronisation et detection du disque après une extension du disque dans Vsphère
+  hosts: "{{ hosts }}"
+  become: true
+  gather_facts: true
+
+  tasks:
+
+  ##############################################
+  # Afficher le quota des devices avant rescan #
+  ##############################################
+
+    - name: Enregistrer la liste des devices dans /sys/class/block
+      shell: |
+        for f in /sys/class/block/*/device/rescan; do
+          echo $f | cut -d '/' -f 5
+        done
+      register: block_devices
+
+    - name: Debug liste des devices trouvés
+      debug:
+        var: block_devices.stdout_lines
+
+    - name: Stocker les tailles avant rescan dans un variable
+      set_fact:
+        device_sizes_loop: >-
+          {{
+            dict(block_devices.stdout_lines
+            | zip(block_devices.stdout_lines
+              | map('extract', ansible_facts.devices)
+              | map(attribute='size')))
+          }}
+
+    - name: Debug tailles avant rescan
+      debug:
+        var: device_sizes_loop
+
+
+  #############################################
+  # Scann des devices                         #
+  #############################################
+
+    - name: Rescanner les devices sd*
+      shell: |
+        for f in /sys/class/block/sd*/device/rescan; do
+          echo "Rescan de $f"
+          echo 1 > $f
+        done
+      register: block_devices_modified
+
+    - name: Debug les devices rescannés
+      debug:
+        var: block_devices_modified
+
+    - name: Recharger uniquement les facts des disques
+      setup:
+        filter: ansible_devices
+
+
+  #############################################
+  # Afficher le quota des devices après rescan#
+  #############################################
+
+    - name: Stocker les tailles après rescan
+      set_fact:
+        device_sizes_loop_after: >-
+          {{
+            dict(block_devices.stdout_lines
+            | zip(block_devices.stdout_lines
+              | map('extract', ansible_facts.devices)
+              | map(attribute='size')))
+          }}
+
+
+    - name: Afficher les tailles après rescan
+      debug:
+        var: device_sizes_loop_after
+
+
+  ###################################################
+  # Comparer avant/après et afficher les changements#
+  ###################################################
+
+    - name: Afficher les devices dont la taille a changé
+      debug:
+        msg: >-
+          Le device {{ item }} est passé de {{ device_sizes_loop[item] }} à {{ device_sizes_loop_after[item] }}
+      loop: "{{ block_devices.stdout_lines }}"
+      when: device_sizes_loop[item] != device_sizes_loop_after[item]
+
+

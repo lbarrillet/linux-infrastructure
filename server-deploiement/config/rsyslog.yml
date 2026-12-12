@@ -1,0 +1,29 @@
+---
+- name: Ajouter des serveur sur rsyslog
+  hosts: "{{ hosts }}"
+  become: yes
+  tasks:
+    - name: Mettre à jour et installer rsyslog
+      apt:
+        update_cache: yes
+
+    - name: Installer les paquets nécessaires
+      apt:
+        name:
+          - rsyslog
+        state: present
+
+    - name: Déployer /etc/rsyslog.conf
+      ansible.builtin.template:
+        src: /srv/ansible/WORKFLOW/files/rsyslog.conf.temp
+        dest: /etc/rsyslog.conf
+        owner: root
+        group: root
+        mode: '0640'
+      register: rsyslog_template_result
+
+    - name: Redémarrer rsyslog si le fichier a changé
+      ansible.builtin.service:
+        name: rsyslog
+        state: restarted
+      when: rsyslog_template_result.changed

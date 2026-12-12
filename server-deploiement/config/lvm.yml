@@ -1,0 +1,44 @@
+  ##############################################
+  # Parted doit être installé sur l'hôte target#
+  ##############################################
+
+  ##############################################
+  # # Il faut variabiliser le device, le lv et le size
+  ##############################################
+
+---
+- name: Augmentation de la taille d'un LVM
+  hosts: "{{ hosts }}"
+  become: true
+  gather_facts: true
+
+  tasks:
+
+    - name: Get partition info for /dev/sda
+      community.general.parted:
+        device: /dev/sda
+      register: sda_info
+
+    - name: Afficher sda_info
+      debug:
+        var: sda_info
+
+    - name: Extend an existing partition to fill all available space
+      community.general.parted:
+        device: /dev/sda
+        number: "{{ sda_info.partitions[-1].num }}"
+        part_end: "100%"
+        resize: true
+        state: present
+
+    - name: Exectute pvresize
+      command: pvresize /dev/sda{{ sda_info.partitions[-1].num }}
+      # when: sda_info.partitions[-1].size < sda_info.disk.size ne fonctionne pas les valeurs sont très proches mais pas strictement égales
+
+    - name: Extend the logical volume to consume all remaining space in the volume group
+      community.general.lvol:
+        vg: silens-dashboard-vg
+        lv: var
+        size: +3G
+        #size: +100%FREE
+        resizefs: true

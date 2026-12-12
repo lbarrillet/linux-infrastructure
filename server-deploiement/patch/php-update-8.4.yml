@@ -1,0 +1,53 @@
+---
+- name: Vérifier et mettre à niveau PHP via les paquets système (Debian)
+  hosts: "{{ hosts }}"
+  become: true
+  vars:
+    php_packages:
+      - php8.4
+      - php8.4-fpm
+      - php8.4-cli
+      - php8.4-mysql
+      - php8.4-xml
+      - php8.4-mbstring
+  handlers:
+   - name: reload apache2
+     ansible.builtin.service:
+      name: apache2
+      state: reloaded
+
+  tasks:
+    - name: Version PHP avant upgrade
+      ansible.builtin.command: php -v
+      register: php_before
+      changed_when: false
+      failed_when: false
+
+    - name: Afficher la version actuelle
+      ansible.builtin.debug:
+        msg: "PHP avant : {{ php_before.stdout_lines[0] | default('PHP non installé') }}"
+
+    - name: Mettre à jour le cache APT
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Upgrade des paquets PHP
+      ansible.builtin.apt:
+        name: "{{ php_packages }}"
+        state: latest
+      register: apt_result
+      notify: reload apache2
+
+    - name: Version PHP après upgrade
+      ansible.builtin.command: php -v
+      register: php_after
+      changed_when: false
+      failed_when: false
+
+    - name: Liste des changements
+      ansible.builtin.debug:
+        msg:
+          - "Version avant : {{ php_before.stdout_lines[0] | default('PHP non installé') }}"
+          - "Version après  : {{ php_after.stdout_lines[0] | default('PHP non installé') }}"
+          - "Paquets mis à jour : {{ apt_result.stdout_lines | default([]) }}"

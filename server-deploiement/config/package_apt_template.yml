@@ -1,0 +1,32 @@
+---
+- name: Installer des paquets sur Debian
+  hosts: "{{ hosts }}"
+  become: yes
+  gather_facts: no
+  tasks:
+  
+    - name: Mettre à jour la liste des paquets
+      apt:
+        update_cache: yes
+
+    - name: Installer les paquets nécessaires
+      apt:
+        name:
+          - htop
+          - vim
+          - tree
+          - telnet
+          - traceroute
+          - wget
+          - open-vm-tools
+          - sssd
+          - sssd-tools
+          - sudo
+          - net-tools
+          - rsyslog
+          - fdisk
+          - parted
+          - jq
+          - netcat-openbsd
+          - cloud-guest-utils
+        state: present

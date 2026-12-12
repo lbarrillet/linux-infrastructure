@@ -1,0 +1,37 @@
+---
+- name: Deployer SURY
+  hosts: "{{ hosts }}"
+  become: yes
+  tasks:
+    - name: Déployer etc/apt/sources.list.d/sury.souces
+      ansible.builtin.template:
+        src: /srv/ansible/WORKFLOW/files/sury-trixie.sources
+        dest: /etc/apt/sources.list.d/sury.sources
+        owner: root
+        group: root
+        mode: '0640'
+      register: sources_list_register
+      when: ansible_distribution_release == 'trixie'
+
+    - name: Déployer etc/apt/sources.list.d/sury.souces
+      ansible.builtin.template:
+        src: /srv/ansible/WORKFLOW/files/sury-bookworm.sources
+        dest: /etc/apt/sources.list.d/sury.sources
+        owner: root
+        group: root
+        mode: '0640'
+      register: sources_list_register
+      when: ansible_distribution_release == 'bookworm'
+
+    - name: Déployer etc/apt/sources.list.d/sury.sources
+      ansible.builtin.template:
+        src: /srv/ansible/WORKFLOW/files/sury-bullseye.sources
+        dest: /etc/apt/sources.list.d/sury.sources
+        owner: root
+        group: root
+        mode: '0640'
+      register: sources_list_register
+      when: ansible_distribution_release == 'bullseye'
+
+    - name: telecharger le sury-apt.gpg
+      command: wget "https://packages.sury.org/php/apt.gpg" -O /usr/share/keyrings/sury-apt.gpg

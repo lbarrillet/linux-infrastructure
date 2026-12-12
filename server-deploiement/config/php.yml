@@ -1,0 +1,35 @@
+---
+- name: Check PHP presence and version
+  hosts: "{{ hosts }}"
+  gather_facts: false
+
+  tasks:
+    - name: Check if PHP executable exists
+      ansible.builtin.command: which php
+      register: php_check
+      failed_when: false
+      changed_when: false
+
+    - name: Set PHP presence fact
+      ansible.builtin.set_fact:
+        php_installed: "{{ php_check.rc == 0 }}"
+
+    - name: Report PHP status
+      ansible.builtin.debug:
+        msg: "PHP is installed!"
+      when: php_installed
+
+    - name: Version PHP avant upgrade
+      ansible.builtin.command: php -v
+      register: php_before
+      changed_when: false
+      failed_when: false
+
+    - name: Afficher la version actuelle
+      ansible.builtin.debug:
+        msg: "PHP avant : {{ php_before.stdout_lines[0] | default('PHP non installé') }}"
+
+    - name: Report PHP absence
+      ansible.builtin.debug:
+        msg: "PHP is NOT installed."
+      when: not php_installed

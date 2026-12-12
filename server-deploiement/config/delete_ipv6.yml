@@ -1,0 +1,15 @@
+---
+- name: Désactiver IPv6 sur les hôtes cibles
+  hosts: "{{hosts}}" 
+  become: true
+  tasks:
+    - name: Copier le fichier de configuration pour désactiver IPv6
+      copy:
+        src: /srv/ansible/WORKFLOW/files/disable-ipv6.conf.j2
+        dest: /etc/sysctl.d/disable-ipv6.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Appliquer la configuration
+      command: sysctl --system

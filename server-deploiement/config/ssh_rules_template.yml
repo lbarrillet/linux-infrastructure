@@ -1,0 +1,41 @@
+---
+- name: Gestion des configs sshd
+  hosts: "{{hosts}}"
+  become: yes
+  gather_facts: no
+  tasks:
+
+    - name: Déployer /etc/ssh/sshd_config
+      ansible.builtin.template:
+        src: /srv/ansible/WORKFLOW/files/sshd_config.j2
+        dest: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: '0611'
+      notify: Restart sshd
+
+    - name: Déployer /etc/ssh/sshd_config.d/04-ipa.conf
+      ansible.builtin.template:
+        src: /srv/ansible/WORKFLOW/files/04-ipa.conf.j2
+        dest: /etc/ssh/sshd_config.d/04-ipa.conf
+        owner: root
+        group: root
+        mode: '0611'
+      notify: Restart sshd
+
+    - name: Copier le fichier de configuration pour désactiver IPv6
+      copy:
+        src: /srv/ansible/WORKFLOW/files/disable-ipv6.conf.j2
+        dest: /etc/sysctl.d/disable-ipv6.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Appliquer la configuration
+      command: sysctl --system
+
+  handlers:
+    - name: Restart sshd
+      ansible.builtin.service:
+        name: sshd
+        state: restarted

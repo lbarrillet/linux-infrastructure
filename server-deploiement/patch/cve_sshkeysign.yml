@@ -1,0 +1,29 @@
+#Action manuelle: appliquer la commande : sysctl -w kernel.yama.ptrace_scope=2
+#Le --check ne fonctionne pas à cause de la dernière tâche 
+
+---
+- name: Corriger la faille ssh-keysign-pwn
+  hosts: "{{ hosts }}"
+  become: true
+
+  tasks:
+    - name: Appliquer ptrace_scope immédiatement
+      ansible.builtin.sysctl:
+        name: kernel.yama.ptrace_scope
+        value: "2"
+        state: present
+        reload: true
+        sysctl_set: true
+        sysctl_file: /etc/sysctl.d/99-yama-ptrace-scope.conf
+
+    - name: Vérifier la valeur appliquée
+      ansible.builtin.command: sysctl -n kernel.yama.ptrace_scope
+      register: ptrace_scope_value
+      changed_when: false
+
+    - name: Échouer si la valeur n'est pas correcte
+      ansible.builtin.assert:
+        that:
+          - ptrace_scope_value.stdout == "2"
+        fail_msg: "kernel.yama.ptrace_scope n'est pas égal à 2"
+        success_msg: "kernel.yama.ptrace_scope est bien égal à 2"

@@ -1,0 +1,94 @@
+---
+- name: Mise a jour du noyau Debian et desactivation MPTCP
+  hosts: "{{hosts}}"
+  become: true
+  gather_facts: true
+  serial: 1
+
+  tasks:
+
+    - name: APT update
+      ansible.builtin.apt:
+        update_cache: true
+
+    - name: Afficher apt policy linux-image-amd64
+      ansible.builtin.command:
+        argv:
+          - apt-cache
+          - policy
+          - linux-image-amd64
+      register: apt_policy
+      changed_when: false
+
+    - name: Resultat apt policy
+      ansible.builtin.debug:
+        var: apt_policy.stdout_lines
+
+    - name: Simulation de mise a jour du noyau
+      ansible.builtin.command:
+        argv:
+          - apt-get
+          - -s
+          - install
+          - --only-upgrade
+          - linux-image-amd64
+      register: apt_simulation
+      changed_when: false
+
+    - name: Resultat simulation
+      ansible.builtin.debug:
+        var: apt_simulation.stdout_lines
+
+    - name: Mise a jour du noyau uniquement
+      ansible.builtin.apt:
+        name: linux-image-amd64
+        state: latest
+        only_upgrade: true
+        update_cache: false
+        fail_on_autoremove: true
+      register: kernel_upgrade
+
+    - name: Resultat mise a jour noyau
+      ansible.builtin.debug:
+        var: kernel_upgrade
+
+    - name: Desactiver MPTCP de maniere persistante
+      ansible.posix.sysctl:
+        name: net.mptcp.enabled
+        value: '0'
+        state: present
+        sysctl_set: true
+        reload: true
+        sysctl_file: /etc/sysctl.d/99-disable-mptcp.conf
+
+    - name: Verifier la valeur MPTCP
+      ansible.builtin.command:
+        argv:
+          - sysctl
+          - net.mptcp.enabled
+      register: mptcp_status
+      changed_when: false
+
+    - name: Afficher le statut MPTCP
+      ansible.builtin.debug:
+        var: mptcp_status.stdout
+
+    - name: Afficher le noyau actuellement utilise
+      ansible.builtin.command:
+        argv:
+          - uname
+          - -r
+      register: kernel_running
+      changed_when: false
+
+    - name: Resume
+      ansible.builtin.debug:
+        msg:
+          - "Serveur : {{ inventory_hostname }}"
+          - "Noyau actif : {{ kernel_running.stdout }}"
+          - "Mise a jour noyau : {{ kernel_upgrade.changed }}"
+          - "MPTCP : {{ mptcp_status.stdout }}"
+          - "Redemarrage automatique : NON"
+
+
+

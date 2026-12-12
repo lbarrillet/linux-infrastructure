@@ -1,0 +1,14 @@
+#####################################################################
+# This file is deployed with Ansible. Please don't edit it manually #
+#####################################################################
+
+
+# IPA-related configuration changes to sshd_config
+
+PubkeyAuthentication yes
+KerberosAuthentication no
+GSSAPIAuthentication yes
+UsePAM no
+ChallengeResponseAuthentication yes
+AuthorizedKeysCommand /usr/bin/sss_ssh_authorizedkeys
+AuthorizedKeysCommandUser nobody

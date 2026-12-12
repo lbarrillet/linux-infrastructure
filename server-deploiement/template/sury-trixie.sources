@@ -1,0 +1,5 @@
+Types: deb deb-src
+URIs: https://packages.sury.org/php/
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/sury-apt.gpg
